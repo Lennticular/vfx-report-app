@@ -1,0 +1,17 @@
+#Python Junk
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+#Nix Junk
+.direnv/
+.envrc
+
+#Database Junk
+*.db
+*.sqlite3
+
+#OS Junk
+.DS_Store
