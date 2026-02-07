@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VFX Shot Logger</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <button id="backBtn" class="btn btn-back" style="display: none;">← Back</button>
+                <h1>🎬 Shot Logger</h1>
+                <div id="projectBreadcrumb" class="breadcrumb" style="display: none;">
+                    <span id="projectName" style="color: rgba(255,255,255,0.7);"></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="container">
+            <!-- Project Selection View -->
+            <div id="projectsView" class="view">
+                <div class="view-content">
+                    <div class="projects-panel">
+                        <h2>Projects</h2>
+                        <div class="create-project-form">
+                            <h3>Create New Project</h3>
+                            <form id="projectForm">
+                                <div class="form-group">
+                                    <input type="text" id="projectNameInput" placeholder="Project name" required>
+                                </div>
+                                <div class="form-group">
+                                    <textarea id="projectDescInput" placeholder="Description" rows="3"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Create Project</button>
+                            </form>
+                        </div>
+                        <div id="projectsList" class="projects-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Detail View -->
+            <div id="projectDetailView" class="view" style="display: none;">
+                <div class="view-content">
+                    <!-- Sidebar -->
+                    <aside class="sidebar">
+                        <div class="tab-navigation">
+                            <button class="tab-btn active" data-tab="shots">📹 Shots</button>
+                            <button class="tab-btn" data-tab="gear">⚙️ Gear</button>
+                        </div>
+                        <div class="tab-content active" data-tab="shots">
+                            <div class="search-container">
+                                <input type="text" id="searchInput" class="search-input" placeholder="Search shots...">
+                            </div>
+                            <div class="shots-sidebar-controls" style="margin-top:1rem; display:flex; gap:0.5rem;">
+                                <button id="addShotBtn" class="btn btn-primary">+ Add Shot</button>
+                            </div>
+                            <div id="shotsListSidebar" class="shots-list-sidebar" style="margin-top:1rem;"></div>
+                        </div>
+                        <div class="tab-content" data-tab="gear">
+                            <div class="equipment-section">
+                                <div class="equipment-header">
+                                    <h3>Cameras</h3>
+                                    <button class="btn btn-sm btn-primary" id="addCameraBtn">+ Add</button>
+                                </div>
+                                <div id="camerasList" class="equipment-list"></div>
+                            </div>
+                            <div class="equipment-section">
+                                <div class="equipment-header">
+                                    <h3>Lenses</h3>
+                                    <button class="btn btn-sm btn-primary" id="addLensBtn">+ Add</button>
+                                </div>
+                                <div id="lensesList" class="equipment-list"></div>
+                            </div>
+                        </div>
+                    </aside>
+                    <main class="main-content">
+                        <div id="shotsContainer" class="shots-container"></div>
+                    </main>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <div id="shotModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Add New Shot</h2>
+                    <button class="modal-close" data-modal="shotModal">&times;</button>
+                </div>
+                <form id="shotForm">
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="modalTypeSelect">
+                            <option value="shot">Shot</option>
+                            <option value="lensgrid">Lensgrid</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Sequence</label>
+                            <input type="text" id="modalSequenceInput" placeholder="A" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Shot Number</label>
+                            <input type="number" id="modalShotNumberInput" placeholder="1" min="1" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="modalDescriptionInput" placeholder="Wide establishing shot..." rows="2"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Camera</label>
+                            <select id="modalCameraSelect" required>
+                                <option value="">Select camera...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Lens</label>
+                            <select id="modalLensSelect" required>
+                                <option value="">Select lens...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Focal Length (mm)</label>
+                        <input type="number" id="modalFocalLengthInput" placeholder="35" step="0.1">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>T-Stop</label>
+                            <input type="number" id="modalTStopInput" placeholder="2.0" step="0.1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Camera Height (m)</label>
+                            <input type="number" id="modalCameraHeightInput" placeholder="1.5" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Distance to Subject (m)</label>
+                            <input type="number" id="modalDistanceInput" placeholder="10" step="0.1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group checkbox">
+                            <label>
+                                <input type="checkbox" id="modalChromeballCheck"> Chromeball Recorded
+                            </label>
+                        </div>
+                        <div class="form-group checkbox">
+                            <label>
+                                <input type="checkbox" id="modalGreyballCheck"> Greyball Recorded
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="modalNotesInput" placeholder="Good light, crew happy..." rows="2"></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" data-modal="shotModal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Shot</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="shotDetailModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="shotDetailTitle">Shot Details</h2>
+                    <button class="modal-close" data-modal="shotDetailModal">&times;</button>
+                </div>
+                <form id="shotEditForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Sequence</label>
+                            <input type="text" id="editSequenceInput" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Shot Number</label>
+                            <input type="number" id="editShotNumberInput" min="1" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="editDescriptionInput" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="editTypeSelect">
+                            <option value="shot">Shot</option>
+                            <option value="lensgrid">Lensgrid</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Camera</label>
+                            <select id="editCameraSelect" required>
+                                <option value="">Select camera...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Lens</label>
+                            <select id="editLensSelect" required>
+                                <option value="">Select lens...</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Focal Length (mm)</label>
+                        <input type="number" id="editFocalLengthInput" step="0.1">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>T-Stop</label>
+                            <input type="number" id="editTStopInput" step="0.1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Camera Height (m)</label>
+                            <input type="number" id="editCameraHeightInput" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Distance to Subject (m)</label>
+                            <input type="number" id="editDistanceInput" step="0.1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group checkbox">
+                            <label>
+                                <input type="checkbox" id="editChromeballCheck"> Chromeball Recorded
+                            </label>
+                        </div>
+                        <div class="form-group checkbox">
+                            <label>
+                                <input type="checkbox" id="editGreyballCheck"> Greyball Recorded
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="editNotesInput" rows="2"></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-danger" id="deleteShotBtn">Delete</button>
+                        <button type="button" class="btn btn-secondary" data-modal="shotDetailModal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="cameraModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Add Camera</h2>
+                    <button class="modal-close" data-modal="cameraModal">&times;</button>
+                </div>
+                <form id="cameraForm">
+                    <div class="form-group">
+                        <label>Camera Model</label>
+                        <input type="text" id="cameraModelInput" placeholder="RED Komodo" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description (optional)</label>
+                        <textarea id="cameraDescInput" placeholder="6K Compact Cinema Camera..." rows="3"></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" data-modal="cameraModal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Camera</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="lensModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Add Lens</h2>
+                    <button class="modal-close" data-modal="lensModal">&times;</button>
+                </div>
+                <form id="lensForm">
+                    <div class="form-group">
+                        <label>Lens Model</label>
+                        <input type="text" id="lensModelInput" placeholder="Zeiss Master Prime 35mm" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Lens Type</label>
+                        <div class="lens-type-toggle">
+                            <label class="radio-label">
+                                <input type="radio" name="lensType" value="prime" checked> Fixed
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="lensType" value="zoom"> Zoom
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group" id="primeFocalLengthGroup">
+                        <label>Focal Length (mm)</label>
+                        <input type="number" id="primeFocalLengthInput" placeholder="35" step="0.1">
+                    </div>
+                    <div class="form-group" id="zoomFocalLengthGroup" style="display: none;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                            <div>
+                                <label>Min Focal Length (mm)</label>
+                                <input type="number" id="minFocalLengthInput" placeholder="18" step="0.1">
+                            </div>
+                            <div>
+                                <label>Max Focal Length (mm)</label>
+                                <input type="number" id="maxFocalLengthInput" placeholder="35" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description (optional)</label>
+                        <textarea id="lensDescInput" placeholder="Excellent for wide shots..." rows="3"></textarea>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary" data-modal="lensModal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Add Lens</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>

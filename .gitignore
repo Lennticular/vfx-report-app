@@ -1,17 +1,22 @@
-#Python Junk
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
 .venv/
 venv/
 
-#Nix Junk
+# Nix
 .direnv/
 .envrc
 
-#Database Junk
+#misc
+docs/
+shell.nix
+test-servers.sh
+
+# Database
 *.db
 *.sqlite3
 
-#OS Junk
+# OS
 .DS_Store
