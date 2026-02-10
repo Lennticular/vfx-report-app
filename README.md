@@ -13,6 +13,18 @@ On-set VFX shot logging with equipment management and smart focal length constra
 cd frontend && python3 -m http.server 3000 &
 ```
 
+```powershell
+# Start both servers (PowerShell)
+.\start-dev.ps1
+
+# Or manually (Windows):
+python -m venv .venv
+.\.venv\Scripts\pip install -r requirements.txt
+.\.venv\Scripts\python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
+cd frontend
+.\.venv\Scripts\python -m http.server 3000
+```
+
 - **App**: http://localhost:3000
 - **API Docs**: http://localhost:8000/docs
 
